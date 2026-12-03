@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NETO IA TRADE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07130f;color:#effff5;font-family:Arial,sans-serif}
+header{padding:20px;background:#10271d;border-bottom:1px solid #24583d}
+h1{margin:0;color:#4cff91;font-size:25px}
+header p{margin:6px 0 0;color:#a8c9b5}
+main{padding:15px;max-width:850px;margin:auto}
+.card{background:#10251c;border:1px solid #24543a;border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;margin-bottom:7px;color:#b9d7c4}
+select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #39704e;background:#0a1911;color:white;font-size:16px;margin-bottom:12px}
+button{background:#20b765;border:0;color:#04150b;font-weight:bold;cursor:pointer}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.value{font-size:24px;font-weight:bold;color:#4cff91}
+#chart{width:100%;height:190px;background:#081810;border-radius:9px}
+.signal{font-size:24px;font-weight:bold;text-align:center;padding:15px;color:#ffe17b}
+.small{font-size:12px;color:#a8c9b5;line-height:1.5}
+.green{color:#4cff91}.red{color:#ff7777}
+</style>
+</head>
+<body>
+<header>
+<h1>NETO IA TRADE</h1>
+<p>Central de análise de mercado — demonstração</p>
+</header>
+<main>
+<div class="card">
+<label>Escolha o mercado</label>
+<select id="market">
+<option>EUR/USD</option>
+<option>GBP/USD</option>
+<option>USD/JPY</option>
+<option>EUR/GBP</option>
+<option>USD/BRL</option>
+<option>BTC/USD</option>
+<option>ETH/USD</option>
+</select>
+<label>Período do gráfico</label>
+<select id="period">
+<option>M1</option><option>M5</option><option>M15</option>
+</select>
+<button onclick="analyze()">ANALISAR MERCADO</button>
+</div>
+<div class="card">
+<h3>Gráfico demonstrativo</h3>
+<canvas id="chart"></canvas>
+</div>
+<div class="row">
+<div class="card">
+<label>Tendência simulada</label>
+<div class="value" id="trend">---</div>
+</div>
+<div class="card">
+<label>RSI simulado</label>
+<div class="value" id="rsi">--</div>
+</div>
+</div>
+<div class="card">
+<h3>Análise da IA demonstrativa</h3>
+<div class="signal" id="signal">Aguardando análise</div>
+<p id="explanation" class="small">Toque em analisar mercado para gerar uma demonstração.</p>
+</div>
+<div class="card">
+<h3>Alertas</h3>
+<button onclick="notifyUser()">ATIVAR AVISO DE TESTE</button>
+<p class="small" id="notice">Os avisos são demonstrativos e dependem de o navegador permitir notificações.</p>
+</div>
+<div class="card">
+<h3>Operações de demonstração</h3>
+<div class="row">
+<button onclick="operation('COMPRA')">COMPRA</button>
+<button onclick="operation('VENDA')" style="background:#e66b6b">VENDA</button>
+</div>
+<p id="operationResult" class="small">Nenhuma operação registrada.</p>
+</div>
+<p class="small">ATENÇÃO: preços, gráfico, RSI, tendência e análises são simulados. Este aplicativo não recebe dados reais, não está conectado à Quotex ou Avalon e não realiza operações financeiras. Não use os sinais para apostar dinheiro real.</p>
+</main>
+<script>
+let lastSignal="Aguardando análise";
+function drawChart(){
+ const c=document.getElementById("chart");
+ const ctx=c.getContext("2d");
+ const w=c.clientWidth,h=190;
+ c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;
+ ctx.scale(devicePixelRatio,devicePixelRatio);
+ ctx.clearRect(0,0,w,h);
+ for(let y=25;y<h;y+=35){
+  ctx.strokeStyle="#193b29";ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+ }
+ let price=h/2;
+ for(let x=12;x<w-8;x+=13){
+  let next=price+(Math.random()-.5)*35;
+  next=Math.max(20,Math.min(h-20,next));
+  ctx.strokeStyle=next<price?"#4cff91":"#ff7777";
+  ctx.fillStyle=ctx.strokeStyle;
+  ctx.beginPath();ctx.moveTo(x,price-10);ctx.lineTo(x,price+10);ctx.stroke();
+  ctx.fillRect(x-3,Math.min(price,next),6,Math.max(3,Math.abs(next-price)));
+  price=next;
+ }
+}
+function analyze(){
+ let r=Math.floor(20+Math.random()*61);
+ let up=Math.random()>.5;
+ let trend=up?"ALTA":"BAIXA";
+ let signal=r<35?"POSSÍVEL COMPRA":r>65?"POSSÍVEL VENDA":"SEM SINAL CLARO";
+ document.getElementById("trend").textContent=trend;
+ document.getElementById("rsi").textContent=r;
+ document.getElementById("signal").textContent=signal;
+ document.getElementById("signal").style.color=signal.includes("COMPRA")?"#4cff91":signal.includes("VENDA")?"#ff7777":"#ffe17b";
+ document.getElementById("explanation").textContent=
+ "Mercado: "+document.getElementById("market").value+
+ " | Período: "+document.getElementById("period").value+
+ ". Resultado aleatório para demonstração, não é previsão real.";
+ lastSignal=signal;
+ drawChart();
+}
+function operation(type){
+ document.getElementById("operationResult").textContent=
+ "Operação "+type+" registrada apenas como teste demonstrativo. Nenhum dinheiro foi movimentado.";
+}
+async function notifyUser(){
+ if(!("Notification" in window)){
+  document.getElementById("notice").textContent="Este navegador não oferece notificações.";
+  return;
+ }
+ let permission=await Notification.requestPermission();
+ if(permission==="granted"){
+  new Notification("NETO IA TRADE",{body:"Aviso de teste ativado. Os sinais são simulados."});
+  document.getElementById("notice").textContent="Notificação de teste permitida pelo navegador.";
+ }else{
+  document.getElementById("notice").textContent="Permissão de notificação não concedida.";
+ }
+}
+drawChart();
+window.addEventListener("resize",drawChart);
+</script>
+</body>
+</html>
