@@ -3,114 +3,101 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NETO IA TRADE</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body{margin:0;background:#08130f;color:white;font-family:Arial}
-header{padding:20px;background:#10271d}
-h1{color:#4cff91;margin:0}
-main{padding:15px;max-width:700px;margin:auto}
-.card{background:#14251c;padding:16px;border-radius:12px;margin-bottom:14px}
-button,select{width:100%;padding:14px;margin-top:10px;border:0;border-radius:8px;font-size:16px}
-button{background:#20c878;font-weight:bold}
-.venda{background:#e45b5b;color:white}
-.valor{font-size:28px;color:#4cff91}
-#chart{width:100%;height:180px;background:#091810}
-.sinal{text-align:center;font-size:23px;padding:15px}
-small{color:#b5c9bb}
+*{box-sizing:border-box}
+body{margin:0;background:#090e19;color:white;font-family:Arial}
+header{padding:20px;background:#111b2c;text-align:center}
+header h1{color:#16d9a0;margin:0}
+main{padding:15px;max-width:850px;margin:auto}
+.card{background:#142238;padding:18px;border-radius:14px;margin-bottom:15px}
+.status{color:#16d9a0}
+select,button{padding:13px;border:0;border-radius:9px;font-size:15px}
+select{background:#243650;color:white;width:100%;margin:10px 0}
+.buttons{display:flex;gap:10px}
+button{flex:1;color:white;font-weight:bold}
+.buy{background:#00a875}
+.sell{background:#e84155}
+canvas{width:100%!important}
+.result{text-align:center;font-size:23px;font-weight:bold;padding:15px}
 </style>
 </head>
 <body>
 <header>
 <h1>NETO IA TRADE</h1>
-<p>Painel de análise — DEMONSTRAÇÃO</p>
+<p>INTELIGÊNCIA ARTIFICIAL PARA TRADING</p>
 </header>
 <main>
 <div class="card">
-<small>SALDO DEMONSTRATIVO</small>
-<div class="valor" id="saldo">R$ 1.000,00</div>
-</div>
-<div class="card">
-<label>ESCOLHA O MERCADO</label>
-<select id="mercado">
+<h3>PAINEL PRINCIPAL</h3>
+<p class="status">● MODO DEMONSTRAÇÃO</p>
+<label>Mercado</label>
+<select id="market">
 <option>EUR/USD</option>
 <option>GBP/USD</option>
 <option>USD/JPY</option>
-<option>EUR/GBP</option>
-<option>USD/BRL</option>
 <option>BTC/USD</option>
+<option>ETH/USD</option>
 </select>
-<select id="tempo">
-<option>M1</option><option>M5</option><option>M15</option>
-</select>
-<button onclick="analisar()">ANALISAR MERCADO</button>
 </div>
+
 <div class="card">
-<h3>GRÁFICO</h3>
+<h3>GRÁFICO DE MERCADO</h3>
 <canvas id="chart"></canvas>
 </div>
+
 <div class="card">
-<h3>ANÁLISE DO ROBÔ</h3>
-<div class="sinal" id="sinal">AGUARDANDO</div>
-<p id="tendencia">Tendência: --</p>
-<p id="rsi">RSI: --</p>
+<h3>ROBÔ INTELIGENTE</h3>
+<div class="result" id="signal">AGUARDANDO ANÁLISE</div>
+<button onclick="analyze()" class="buy">ANALISAR GRÁFICO</button>
 </div>
+
 <div class="card">
-<h3>OPERAÇÕES DE TESTE</h3>
-<button onclick="operar('COMPRA')">COMPRA</button>
-<button class="venda" onclick="operar('VENDA')">VENDA</button>
-<p id="resultado">Nenhuma operação.</p>
+<h3>SINAIS DE MERCADO</h3>
+<div class="buttons">
+<button class="buy" onclick="manual('COMPRA')">COMPRA</button>
+<button class="sell" onclick="manual('VENDA')">VENDA</button>
 </div>
-<div class="card">
-<h3>HISTÓRICO</h3>
-<ul id="historico"></ul>
+<p id="notice">Nenhum sinal detectado.</p>
 </div>
-<div class="card">
-<button onclick="aviso()">ATIVAR NOTIFICAÇÕES</button>
-<p id="notificacao">Avisos de teste.</p>
-</div>
-<small>ATENÇÃO: gráfico, preços e sinais são simulados. Não existe conexão com cotações reais ou corretoras. Não use estes sinais para operar com dinheiro real.</small>
 </main>
 <script>
-let saldo=1000;
-function desenhar(){
-let c=document.getElementById("chart");
-let w=c.clientWidth,h=180,d=window.devicePixelRatio||1;
-c.width=w*d;c.height=h*d;
-let x=c.getContext("2d");x.scale(d,d);
-let p=90;
-for(let i=10;i<w;i+=13){
-let n=p+(Math.random()-.5)*30;
-x.fillStyle=n<p?"#4cff91":"#ed6666";
-x.fillRect(i,Math.min(p,n),6,Math.max(3,Math.abs(n-p)));
-x.beginPath();x.moveTo(i+3,p-9);x.lineTo(i+3,p+9);x.strokeStyle=x.fillStyle;x.stroke();
-p=n;
+const ctx=document.getElementById('chart');
+let values=[10,12,11,15,14,18,16,20,19,23];
+const chart=new Chart(ctx,{
+type:'line',
+data:{
+labels:values.map((_,i)=>i+1),
+datasets:[{
+label:'Preço demonstrativo',
+data:values,
+borderColor:'#16d9a0',
+tension:.3
+}]
+},
+options:{responsive:true}
+});
+function analyze(){
+let a=values[values.length-1];
+let b=values[values.length-2];
+let signal=a>b?'COMPRA':'VENDA';
+document.getElementById('signal').textContent=signal;
+document.getElementById('notice').textContent=
+'Sinal demonstrativo: '+signal;
+if("Notification" in window &&
+Notification.permission==="granted"){
+new Notification('NETO IA TRADE',{
+body:'Sinal demonstrativo: '+signal
+});
 }
 }
-function analisar(){
-let r=Math.floor(20+Math.random()*61);
-let s=r<35?"POSSÍVEL COMPRA":r>65?"POSSÍVEL VENDA":"AGUARDAR";
-document.getElementById("sinal").textContent=s;
-document.getElementById("tendencia").textContent="Tendência: "+(Math.random()>.5?"ALTA":"BAIXA");
-document.getElementById("rsi").textContent="RSI simulado: "+r;
-desenhar();
+function manual(type){
+document.getElementById('notice').textContent=
+'Botão selecionado: '+type+' (demonstração)';
 }
-function operar(tipo){
-saldo-=10;
-document.getElementById("saldo").textContent="R$ "+saldo.toFixed(2).replace(".",",");
-document.getElementById("resultado").textContent=tipo+" de demonstração registrada.";
-let li=document.createElement("li");
-li.textContent=tipo+" — R$ 10,00 — TESTE";
-document.getElementById("historico").prepend(li);
-}
-async function aviso(){
-if(!("Notification" in window)){document.getElementById("notificacao").textContent="Navegador sem suporte.";return;}
-let p=await Notification.requestPermission();
-document.getElementById("notificacao").textContent=p==="granted"?"Notificações permitidas.":"Permissão não concedida.";
-if(p==="granted")new Notification("NETO IA TRADE",{body:"Aviso de demonstração ativado."});
-}
-desenhar();
-window.addEventListener("resize",desenhar);
+if("Notification" in window) Notification.requestPermission();
 </script>
 </body>
 </html>
